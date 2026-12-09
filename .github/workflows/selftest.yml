@@ -1,0 +1,41 @@
+name: selftest
+
+on:
+  push:
+  pull_request:
+  schedule:
+    - cron: "41 4 * * 1"
+
+permissions:
+  contents: read
+
+jobs:
+  selftest:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-python@5fda3b95a4ea91299a34e894583c3862153e4b97 # v7.0.0
+        with:
+          python-version: "3.12"
+      - run: pip install -e ".[dev]"
+      - run: pytest -q
+      - name: The doctor audits this repository's own example
+        run: incident-doctor examples/ --root examples
+      - name: The doctor must be able to fail
+        run: |
+          total=0
+          for fixture in tests/fixtures/broken/*.md; do
+            code=0
+            out=$(incident-doctor --format json "$fixture" --root examples) || code=$?
+            n=$(printf '%s' "$out" | python -c "import json, sys; print(len(json.load(sys.stdin)['findings']))")
+            if [ "$code" -ne 1 ] || [ "$n" -ne 1 ]; then
+              echo "$fixture: exit $code, $n findings - a fixture is one defect, so it must fail for exactly one reason"
+              exit 1
+            fi
+            total=$((total + n))
+          done
+          echo "the doctor refused the $total broken copies, one finding each"
+      - name: Audit this repo's workflows with pipeline-sentinel
+        run: |
+          pip install git+https://github.com/waleakomolafe/pipeline-sentinel
+          pipeline-sentinel .

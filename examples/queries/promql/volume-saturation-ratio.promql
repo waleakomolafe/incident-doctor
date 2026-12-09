@@ -1,0 +1,9 @@
+# name: volume-saturation-ratio
+# evidences: runbooks/TEMPLATE.md
+# cadence: continuous
+# source: kubelet volume metrics (stock on any AKS cluster with kube-prometheus-stack)
+# hit: a persistent volume claim with under 15 percent free - storage
+#   incidents announce themselves days ahead on this ratio, which is why
+#   the runbook template demands its Detection section name a signal
+#   instead of a command that lists state
+(kubelet_volume_stats_available_bytes / kubelet_volume_stats_capacity_bytes) < 0.15

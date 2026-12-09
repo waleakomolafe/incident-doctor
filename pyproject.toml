@@ -1,0 +1,28 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "incident-doctor"
+version = "0.1.0"
+description = "Evidence gate for incident records: every number sourced, every action owned, dated and verifiable."
+readme = "README.md"
+requires-python = ">=3.9"
+license = { text = "MIT" }
+authors = [{ name = "Wale Akomolafe" }]
+keywords = ["incident", "postmortem", "sre", "audit", "ci", "lint"]
+classifiers = [
+    "License :: OSI Approved :: MIT License",
+    "Programming Language :: Python :: 3",
+    "Topic :: System :: Systems Administration",
+]
+dependencies = []
+
+[project.optional-dependencies]
+dev = ["pytest>=7"]
+
+[project.scripts]
+incident-doctor = "incident_doctor.cli:main"
+
+[tool.setuptools.packages.find]
+include = ["incident_doctor*"]

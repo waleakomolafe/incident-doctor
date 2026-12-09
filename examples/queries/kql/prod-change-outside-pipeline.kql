@@ -1,0 +1,17 @@
+// name: prod-change-outside-pipeline
+// evidences: DR-0005
+// cadence: daily
+// source: Log Analytics, AzureActivity table (activity log sent to a workspace)
+// hit: an administrative write on a production resource by a caller that is
+//   not the federated pipeline identity - a change no pull request approved,
+//   which is exactly the gap DR-0005 closed and this row reopens
+// param: pipelineIdentity - display name of the federated app the deploy
+//   template authenticates as; every approved change arrives under it
+let pipelineIdentity = "app-regulated-deploy";
+AzureActivity
+| where TimeGenerated > ago(1d)
+| where CategoryValue =~ "Administrative"
+| where OperationNameValue matches regex "(?i)(write|create|update|delete)$"
+| where Caller !~ pipelineIdentity
+| summarize changes = count() by Caller, OperationNameValue
+| order by changes desc

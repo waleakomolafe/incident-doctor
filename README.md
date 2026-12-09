@@ -65,6 +65,9 @@ each to fail for exactly one reason, because a copy with two defects proves
 nothing about either. Then it audits this repo's workflows with
 pipeline-sentinel. A gate that cannot fail protects nothing.
 
+It is in use: [regulated-platform-samples](https://github.com/waleakomolafe/regulated-platform-samples)
+checks its incident records with this doctor in CI, installed at a tag.
+
 ## Scope and limits
 
 Markdown records only. Sources are matched by shape (`directory/file.ext`)
